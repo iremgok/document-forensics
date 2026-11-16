@@ -212,6 +212,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--benchmark-loader", type=int, default=0,
                    help="> 0 ise modeli eğitmeden yalnızca bu kadar batch okuyup veri hızını ölçer ve çıkar")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--split-seed", type=int, default=None,
+                   help="Veri bölmesi (train/val/test) ve val alt kümesi seed'i. Varsayılan: --seed. Seed tekrarlarında "
+                        "(ör. --seed 1/2/3 --split-seed 42) test kümesi sabit kalır, yalnızca eğitimin rastgeleliği değişir.")
     p.add_argument("--no-amp", action="store_true", help="Karışık hassasiyeti kapat")
     return apply_stage_presets(p.parse_args())
 
@@ -473,14 +476,15 @@ def main() -> None:
 
     # --- 1) Sızıntısız bölümleme -------------------------------------------------
     # /kaggle/input salt okunurdur: önbellek yazılamıyorsa run_dir altına yazılır.
+    split_seed = args.seed if args.split_seed is None else args.split_seed
     cache_dir = Path(args.data_root) / "splits"
     if not os.access(args.data_root, os.W_OK):
         cache_dir = run_dir / "splits"
     manifest = build_manifest(args.data_root, args.sources, cache_dir=cache_dir,
-                              doctamper_max=args.doctamper_max, seed=args.seed)
+                              doctamper_max=args.doctamper_max, seed=split_seed)
     if args.holdout_issuers or args.holdout_doc_types:
         manifest = apply_holdout(manifest, args.holdout_issuers, args.holdout_doc_types)
-    splits = assign_splits(manifest, seed=args.seed)
+    splits = assign_splits(manifest, seed=split_seed)
     splits.to_csv(run_dir / "splits.csv", index=False)
     train_df, val_df = splits[splits["split"] == "train"], splits[splits["split"] == "val"]
     if args.val_lang:
@@ -501,7 +505,7 @@ def main() -> None:
     # --- 2) Veri yükleyiciler (dönüşümler dinamik, yalnızca bellekte) -------------
     if 0 < args.val_samples < len(val_df):
         # Sabit (seed'li) alt küme: epoch'lar arası metrikler karşılaştırılabilir kalır.
-        val_df = val_df.sample(n=args.val_samples, random_state=args.seed)
+        val_df = val_df.sample(n=args.val_samples, random_state=split_seed)
         logger.info("Validasyon her epoch %d görüntülük sabit alt kümeyle yapılacak.", len(val_df))
     align8 = "dct" in args.streams
 
@@ -583,7 +587,7 @@ def main() -> None:
         previous = pd.read_csv(run_dir / "history.csv").to_dict("records")  # eski last.pth: geçmiş CSV'den
     tracker = MetricLogger(run_dir / "tensorboard", history_path=run_dir / "history.csv", history=previous)
     config: dict[str, Any] = {"encoder": args.encoder, "crop_size": args.crop_size, "max_side": args.max_side,
-                              "sources": args.sources, "seed": args.seed, "stage": args.stage,
+                              "sources": args.sources, "seed": args.seed, "split_seed": split_seed, "stage": args.stage,
                               "val_lang": args.val_lang, "jpeg_aug_p": args.jpeg_aug_p,
                               "crop_nonempty_p": args.crop_nonempty_p, "balance": not args.no_balance,
                               "streams": args.streams, "flip_aug_p": args.flip_aug_p,

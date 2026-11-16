@@ -56,7 +56,8 @@ SOURCE_DIRS: dict[str, tuple[str, ...]] = {
     # ``python -m src.forge_real`` çıktısı: gerçek belgelerin yeniden kaydedilmiş orijinali + sahte varyantları.
     # Orijinalleri de içerdiği için ``real_originals`` ile birlikte eğitime verilmemelidir. v2 (edinim türü
     # kaynaktan belirlenmiş, PDF'ler saklanmış) üretilmişse önce o kullanılır; v1 korunur.
-    "real_forged": ("8_real_forged_v2", "8_real_forged"),
+    # v3 = v2 + yeni eklenen belgeler (``tools/merge_forged.py``); varsa önce o kullanılır.
+    "real_forged": ("8_real_forged_v3", "8_real_forged_v2", "8_real_forged"),
     # Gönüllülerin Photoshop/GIMP/telefon ile elle yaptığı sahtecilikler + orijinalleri
     # (``tools/make_human_masks.py`` çıktısı). **Yalnızca test**: eğitime ve eşik seçimine asla girmez.
     "human_forged": ("9_human_forged",),
