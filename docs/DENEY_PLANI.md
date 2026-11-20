@@ -115,6 +115,9 @@ for name in ["6_synthetic_tr_en_v4", REAL]:
 
 # İnsan testi: human_test.csv yolları 'data/9_human_forged/...' → repo içindeki data/ altına bağla
 human = find_dir("9_human_forged")
+if human is None:  # klasörün içeriği doğrudan yüklendiyse: metadata.csv'si olan '9-human-forged' klasörü
+    hits = glob.glob("/kaggle/input/**/9-human-forged/**/metadata.csv", recursive=True)
+    human = str(Path(hits[0]).parent) if hits else None
 Path("data").mkdir(exist_ok=True)
 if human and not Path("data/9_human_forged").exists():
     os.symlink(human, "data/9_human_forged")
@@ -165,15 +168,16 @@ EXPERIMENTS = {
     "E1_b4_imagenet":    '--init ""',
     "E2_resnet34":       '--encoder resnet34 --init ""',
     "E3_mobilenetv2":    '--encoder mobilenet_v2 --init ""',
-    # SRM ablasyonu: v2 ile aynı başlangıç (Stage A), yalnızca RGB
-    "E4_b4_rgb_only":    f'--streams rgb --init {STAGEA}',
+    # E1 val'de v2'yi geçti (0.837 > 0.800) → bundan sonraki deneylerin tabanı ImageNet başlangıcı.
+    # SRM ablasyonu: E1 ile aynı başlangıç, yalnızca RGB
+    "E4_b4_rgb_only":    '--streams rgb --init ""',
     # Görülmemiş kuruma genelleme: Garanti'nin tüm belgeleri test
-    "E5_holdout_garanti": f'--init {STAGEA} --holdout-issuers garanti',
-    # Seed tekrarı: aynı test kümesi (split-seed 42), farklı eğitim rastgeleliği
-    "E6_seed2":          f'--init {STAGEA} --seed 2 --split-seed 42',
-    "E7_seed3":          f'--init {STAGEA} --seed 3 --split-seed 42',
+    "E5_holdout_garanti": '--init "" --holdout-issuers garanti',
+    # Seed tekrarı (E1 ile): aynı test kümesi (split-seed 42), farklı eğitim rastgeleliği
+    "E6_seed2":          '--init "" --seed 2 --split-seed 42',
+    "E7_seed3":          '--init "" --seed 3 --split-seed 42',
     # Yeni dekontlarla son model (REAL = "8_real_forged_v3" yapın)
-    "V3":                f'--init {STAGEA}',
+    "V3":                '--init ""',
 }
 EXPERIMENT = "E1_b4_imagenet"
 experiment(EXPERIMENT, EXPERIMENTS[EXPERIMENT], explain=EXPERIMENT in ("V3",))
@@ -220,7 +224,7 @@ Stage A'nın kalibrasyon dosyası yoksa karar metrikleri "kalibre edilmemiş" ol
 python -m src.forge_real --src data/7_yeni_originals --out data/8_real_forged_yeni --variants 5
 ```
 ```bash
-python tools/audit_acquisition.py --metadata data/8_real_forged_yeni/metadata.csv --out results/audit_yeni.csv
+python tools/audit_acquisition.py --metadata data/8_real_forged_yeni/metadata.csv --src data/7_yeni_originals --out results/audit_yeni.csv
 ```
 ```bash
 python tools/merge_forged.py --base data/8_real_forged_v2 --add data/8_real_forged_yeni --out data/8_real_forged_v3
