@@ -178,6 +178,7 @@ EXPERIMENTS = {
     "E7_seed3":          '--init "" --seed 3 --split-seed 42',
     # Yeni dekontlarla son model (REAL = "8_real_forged_v3" yapın)
     "V3":                '--init ""',
+    "V4":                '--init ""',   # REAL = "8_real_forged_v4"
 }
 EXPERIMENT = "E1_b4_imagenet"
 experiment(EXPERIMENT, EXPERIMENTS[EXPERIMENT], explain=EXPERIMENT in ("V3",))
@@ -264,6 +265,22 @@ python tools/make_figures.py --eval "v2 (bankayı görmedi)=results/akbank_v2" -
 `akbank_test.csv` yalnızca V3'ün test kümesindeki belgeleri içerir: V3 bunları eğitimde görmedi, v2 ise bankayı hiç görmedi. Bu "domain uyarlaması" grafiği, İş Bankası'nda v1'den v2'ye gördüğünüz düzelmenin ikinci kanıtı olur.
 
 ---
+
+### 4.6 İkinci yeni grup (İş + Garanti) → v4
+v3 Kaggle'da hiç eğitilmediyse doğrudan v4'e geçin; v3 klasörü silinmez, yalnızca kullanılmaz.
+```bash
+python tools/check_duplicates.py --new data/7_yeni2_originals --against data/7_real_originals data/7_yeni_originals data/9_human_raw
+```
+```bash
+python -m src.forge_real --src data/7_yeni2_originals --out data/8_real_forged_yeni2 --variants 5
+```
+```bash
+python tools/audit_acquisition.py --metadata data/8_real_forged_yeni2/metadata.csv --src data/7_yeni2_originals --out results/audit_yeni2.csv
+```
+```bash
+python tools/merge_forged.py --base data/8_real_forged_v2 --add data/8_real_forged_yeni data/8_real_forged_yeni2 --out data/8_real_forged_v4
+```
+Kaggle: `8-real-forged-v4` (Private) → Hücre 2'de `REAL = "8_real_forged_v4"` → `EXPERIMENT = "V4"`.
 
 ## 5. İndirilen sonuçlar yerelde
 
