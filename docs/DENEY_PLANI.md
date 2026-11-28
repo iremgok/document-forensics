@@ -179,6 +179,7 @@ EXPERIMENTS = {
     # Yeni dekontlarla son model (REAL = "8_real_forged_v3" yapın)
     "V3":                '--init ""',
     "V4":                '--init ""',   # REAL = "8_real_forged_v4"
+    "V5":                '--init ""',   # REAL = "8_real_forged_v5" (v4 + insan yapımı Garanti sahteleri)
 }
 EXPERIMENT = "E1_b4_imagenet"
 experiment(EXPERIMENT, EXPERIMENTS[EXPERIMENT], explain=EXPERIMENT in ("V3",))
@@ -281,6 +282,24 @@ python tools/audit_acquisition.py --metadata data/8_real_forged_yeni2/metadata.c
 python tools/merge_forged.py --base data/8_real_forged_v2 --add data/8_real_forged_yeni data/8_real_forged_yeni2 --out data/8_real_forged_v4
 ```
 Kaggle: `8-real-forged-v4` (Private) → Hücre 2'de `REAL = "8_real_forged_v4"` → `EXPERIMENT = "V4"`.
+
+### 4.7 İnsan yapımı Garanti sahteleri (beyaz katman + yazı) → v5
+Klasör: `data/9_human_raw_garanti/orijinaller/` ve `data/9_human_raw_garanti/sahteler/`. Dosya adlarının eşleşmesi
+gerekmez; eşler metin (PDF) ya da görüntü benzerliğiyle bulunur. Eğitimde zaten olan bir dekontun sahtesi o
+belgenin grubuna girer (sızıntı olmaz).
+```bash
+python tools/make_pairs.py --raw data/9_human_raw_garanti --doc-type garanti --channel beyaz_katman
+```
+```bash
+python tools/make_human_masks.py --pairs data/9_human_raw_garanti/pairs.csv --out data/9_human_garanti
+```
+```bash
+python tools/human_to_forged.py --human data/9_human_garanti --raw data/9_human_raw_garanti --issuer garanti --existing data/7_real_originals data/7_yeni_originals data/7_yeni2_originals --out data/8_human_garanti
+```
+```bash
+python tools/merge_forged.py --base data/8_real_forged_v4 --add data/8_human_garanti --out data/8_real_forged_v5 --allow-existing-groups
+```
+Kaggle: `8-real-forged-v5` (Private) → Hücre 2'de `REAL = "8_real_forged_v5"` → `EXPERIMENT = "V5"`.
 
 ## 5. İndirilen sonuçlar yerelde
 

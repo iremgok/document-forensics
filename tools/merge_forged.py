@@ -26,6 +26,9 @@ def main() -> None:
     p.add_argument("--base", required=True)
     p.add_argument("--add", required=True, nargs="+")
     p.add_argument("--out", required=True)
+    p.add_argument("--allow-existing-groups", action="store_true",
+                   help="Eklenen klasör mevcut belgelere yeni görüntü ekleyebilir (ör. human_to_forged.py çıktısı: "
+                        "eğitimde olan bir belgenin insan sahtesi aynı grupta kalmalı)")
     args = p.parse_args()
 
     out = Path(args.out)
@@ -36,7 +39,7 @@ def main() -> None:
         meta = pd.read_csv(folder / "metadata.csv", keep_default_na=False)
         groups = set(meta["group_id"])
         clash = groups & seen_groups
-        if clash:
+        if clash and not args.allow_existing_groups:
             raise SystemExit(f"{folder}: {len(clash)} belge zaten var (ör. {sorted(clash)[:3]}). "
                              "Aynı belgeyi iki kez eklemeyin.")
         seen_groups |= groups
