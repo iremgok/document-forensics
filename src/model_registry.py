@@ -9,7 +9,7 @@ validasyon yanlış alarm oranı ≈ 1.0'dır (her belgeye "sahte" derler). Etik
 verilir ve bilinmeyen dosyalar checkpoint içindeki ``config`` / ``metrics`` sözlüğünden otomatik sınıflanır.
 
 Durumlar:
-* ``recommended``  — uygulamanın varsayılanı (Stage E),
+* ``recommended``  — uygulamanın varsayılanı (E1, ``DEFAULT_CHECKPOINT``),
 * ``comparison``   — rapor/karşılaştırma için tutulan önceki aşamalar,
 * ``experimental`` — ara/deneme modelleri; varsayılan olarak listede gösterilmez.
 
@@ -48,10 +48,23 @@ class ModelInfo:
     note: str = ""
 
 
+#: Uygulamanın, ``predict.py`` ve ``benchmark.py``'nin varsayılan modeli (val'de seçilen nihai model).
+DEFAULT_CHECKPOINT = "checkpoints/E1_b4_imagenet/best.pth"
+
 #: Bilinen ağırlıklar (yol → etiket). Sıra, uygulamadaki listeleme sırasıdır.
 KNOWN_MODELS: tuple[ModelInfo, ...] = (
-    ModelInfo("checkpoints/stageE/best.pth", "Stage E — önerilen (sentetik v4 + gerçek belgeler)", RECOMMENDED,
+    ModelInfo(DEFAULT_CHECKPOINT, "E1 — önerilen (Stage E, ImageNet başlangıcı, gerçek veri v2)", RECOMMENDED,
+              "Kalibre (T ve eşik val'de seçildi). Gerçek tabanlı sahte testinde TPR 0.70 / FPR 0.04, AUC 0.857."),
+    ModelInfo("checkpoints/V5/best.pth", "V5 — karşılaştırma (E1 + gerçek veri v5, insan yapımı Garanti sahteleri)",
+              COMPARISON, "Test kümesi E1'inkinden farklı (veri bölmesi değişti); sayılar doğrudan karşılaştırılamaz. "
+                          "Gerçek v5 testinde AUC 0.938 / FPR 0.10; insan testinde AUC 0.674 (E1: 0.744)."),
+    ModelInfo("checkpoints/stageE_v2/best.pth", "Stage E v2 — karşılaştırma (DocTamper başlangıcı, gerçek veri v2)",
+              COMPARISON, "Kalibre. E1 ile aynı veri, farklı başlangıç ağırlığı."),
+    ModelInfo("checkpoints/stageE/best.pth", "Stage E v1 — karşılaştırma (sentetik v4 + gerçek belgeler v1)", COMPARISON,
               "Kalibre (T ve eşik val'de seçildi). Gerçek tabanlı sahte testinde TPR 0.57 / FPR 0.05."),
+    # train.py'nin <stage>_best.pth kopyaları best.pth ile aynı dosyadır; listede tekrar görünmesin.
+    ModelInfo("checkpoints/E1_b4_imagenet/stageE_best.pth", "E1 kopyası (best.pth ile aynı)", EXPERIMENTAL),
+    ModelInfo("checkpoints/V5/stageE_best.pth", "V5 kopyası (best.pth ile aynı)", EXPERIMENTAL),
     ModelInfo("checkpoints/finetuned_multilingual_stageB.pth", "Stage B — karşılaştırma (sentetik + SROIE + DocTamper)",
               COMPARISON, "Val'de orijinallerin %38'ine sahte diyor; dijital belgelerde yanlış alarm verir. "
                           "Kalibre edilmemiş (genel T=1 / eşik 0.60)."),
@@ -75,6 +88,7 @@ def is_archived(path: str | Path) -> bool:
 
 #: Dağıtımda (HF Spaces) indirilen dosyalar: önerilen model + karşılaştırma modelleri ve kalibrasyonları.
 DEPLOY_FILES: tuple[str, ...] = (
+    "E1_b4_imagenet/best.pth", "E1_b4_imagenet/calibration.json",
     "stageE/best.pth", "stageE/calibration.json",
     "finetuned_multilingual_stageB.pth", "base_doctamper.pth", "calibration.json",
 )

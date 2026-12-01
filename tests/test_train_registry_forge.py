@@ -60,7 +60,9 @@ def test_decision_metric_uses_rule():
 # --- model_registry ----------------------------------------------------------------------
 
 def test_registry_known_and_archived_labels():
-    assert reg.describe("checkpoints/stageE/best.pth").status == reg.RECOMMENDED
+    assert reg.describe(reg.DEFAULT_CHECKPOINT).status == reg.RECOMMENDED
+    assert reg.describe("checkpoints/stageE/best.pth").status == reg.COMPARISON
+    assert sum(m.status == reg.RECOMMENDED for m in reg.KNOWN_MODELS) == 1
     moved = reg.describe("checkpoints/stageD/best.pth")       # henüz arşive taşınmamış
     assert moved.status == reg.EXPERIMENTAL and moved.path == "checkpoints/stageD/best.pth"
     assert reg.is_archived("_arsiv/checkpoints/stageD/best.pth")

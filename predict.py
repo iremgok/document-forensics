@@ -56,6 +56,7 @@ import torch
 
 from src.dataset import IMAGENET_MEAN, IMAGENET_STD, limit_long_side, read_image_rgb, read_mask
 from src.explain import cam_overlay, error_counts, error_map, grad_cam
+from src.model_registry import DEFAULT_CHECKPOINT
 from src.models import DualStreamForensicNet, load_model, sliding_window_predict
 
 logger = logging.getLogger("predict")
@@ -77,7 +78,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="DualStreamForensicNet ile belge sahtecilik tahmini")
     p.add_argument("--image", default=None,
                    help=f"Girdi belge görseli (varsayılan: {' / '.join(DEFAULT_IMAGES)} içinden ilk bulunan)")
-    p.add_argument("--checkpoint", default="checkpoints/stageE/best.pth", help="Model ağırlıkları")
+    p.add_argument("--checkpoint", default=DEFAULT_CHECKPOINT, help="Model ağırlıkları")
     p.add_argument("--mode", choices=("sliding", "resize"), default="sliding",
                    help="sliding: orijinal çözünürlükte kayan pencere; resize: 512x512 tek geçiş")
     p.add_argument("--output", default="prediction_result.png", help="Kaydedilecek figür")

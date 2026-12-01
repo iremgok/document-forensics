@@ -57,6 +57,7 @@ from PIL import Image
 
 from predict import largest_region_fraction, load_calibration_info, predict_raw
 from src.dataset import read_image_rgb, read_mask
+from src.model_registry import DEFAULT_CHECKPOINT
 from src.models import load_model
 
 logger = logging.getLogger("benchmark")
@@ -80,7 +81,7 @@ STD_LUMA_Q50 = np.array([
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Model başarımı değerlendirmesi (dashboard ayrıntılı analiz)")
-    p.add_argument("--checkpoint", default="checkpoints/stageE/best.pth")
+    p.add_argument("--checkpoint", default=DEFAULT_CHECKPOINT)
     p.add_argument("--mode", choices=("sliding", "resize"), default="sliding")
     p.add_argument("--out", default=None, help="Varsayılan: results/benchmark_<model> (ör. benchmark_stageE)")
     p.add_argument("--splits", default=str(DEFAULT_SPLITS),

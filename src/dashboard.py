@@ -40,7 +40,8 @@ import streamlit as st
 
 from predict import CLEAN_PIXEL_LIMIT, DOC_WEIGHT, MIN_REGION_FRACTION, Calibration
 from src.metrics import expected_calibration_error, fit_temperature, roc_auc, sigmoid
-from src.model_registry import EXPERIMENTAL, KNOWN_MODELS, RECOMMENDED, calibration_label, describe
+from src.model_registry import (DEFAULT_CHECKPOINT, EXPERIMENTAL, KNOWN_MODELS, RECOMMENDED, calibration_label,
+                                describe)
 
 # plotly express, tek bir ``color`` sütunuyla gruplarken pandas'ın ``get_group`` çağrısını uzunluk-1 listeyle
 # yapıyor (pandas ≥ 2.2 FutureWarning). Uyarı bu modüldeki kodu değil plotly'nin iç kodunu ilgilendirir.
@@ -358,7 +359,7 @@ def section_evaluation(ev: dict, directory: Path) -> None:
 
 
 def _no_results(selected_ckpt: Optional[str]) -> None:
-    ckpt = selected_ckpt or "checkpoints/stageE/best.pth"
+    ckpt = selected_ckpt or DEFAULT_CHECKPOINT
     st.info("Benchmark sonucu bulunamadı. Grafikleri üretmek için:\n\n"
             f"```\npython benchmark.py --checkpoint {ckpt} --ocr      # ~15 dk (CPU)\n```")
 
@@ -718,7 +719,7 @@ def render_dashboard(cal: Calibration, selected_ckpt: Optional[str], dev_mode: b
             section_evaluation(ev, eval_dir)
     else:
         st.info("evaluate.py sonucu yok. Üretmek için: `python evaluate.py --checkpoint "
-                f"{selected_ckpt or 'checkpoints/stageE/best.pth'} --splits <splits.csv> --out results/<ad>`")
+                f"{selected_ckpt or DEFAULT_CHECKPOINT} --splits <splits.csv> --out results/<ad>`")
     st.divider()
     st.subheader("📈 Ayrıntılı analiz (benchmark.py)")
     bench_dir = pick_result_dir("benchmark", selected_ckpt, "Benchmark", dev_mode)

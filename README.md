@@ -170,7 +170,7 @@ dayanıklılık eğrisiyle ölçülür.
 
 Bu README'nin başındaki YAML bloğu Space ayarlarıdır (`sdk: docker`, `app_port: 7860`).
 
-1. Ağırlıkları bir **HF model deposuna** yükleyin: `stageE/best.pth`, `stageE/calibration.json` (varsayılan model),
+1. Ağırlıkları bir **HF model deposuna** yükleyin: `E1_b4_imagenet/best.pth`, `E1_b4_imagenet/calibration.json` (varsayılan model), `stageE/best.pth`, `stageE/calibration.json`,
    `finetuned_multilingual_stageB.pth`, `base_doctamper.pth`, `calibration.json` (karşılaştırma). Liste
    `src/model_registry.py::DEPLOY_FILES`'tadır. `*.pth` dosyaları `.gitignore` nedeniyle Space deposuna girmez.
    **Not:** `finetuned_multilingual.pth` 21.10'da bir Stage C ara modeliyle (val FPR 1.00) ezildiği için artık
