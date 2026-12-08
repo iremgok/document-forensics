@@ -15,6 +15,7 @@ sunum/
 docs/*.docx
 taranmis_belge.jpg
 prediction_result.png
+docs/DENEY_PLANI.md
 
 # Sonuçlar varsayılan olarak git dışında; Hugging Face dashboard'u için Stage E sonuçları,
 # test protokolü ve Stage E benchmark'ı istisnadır (görseller hariç).
